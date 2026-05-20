@@ -13,7 +13,7 @@ public class Player extends Actor
      * the 'Act' or 'Run' button gets pressed in the environment.
      */
     
-    private static final int MAX_BULLETS = 100;
+    private static final int MAX_BULLETS = 300;
     private static final int BULLET_CD = 10;
     private static final int BOOST_BULLET_CD = 5;
     
@@ -22,25 +22,51 @@ public class Player extends Actor
     private double bulletCD = BULLET_CD;
     private double currentCD = 0;
     public boolean boost = false;
+    private boolean reloading = false;
     
     public Player() {
         bullets = MAX_BULLETS;
     }
     
     
+    public int getBullets() {
+        return bullets;
+    }
+    
+    public int getMaxBullets() {
+        return MAX_BULLETS;
+    }
+    
+    
     public void shoot() {
         switch (mode) {
             case "bullet":
-                getWorld().addObject(new Bullet(1, -90), this.getX()-35, this.getY()-50);
-                getWorld().addObject(new Bullet(1, -90), this.getX()+35, this.getY()-50);
-                bullets -= 2;
+                if (bullets >= 2) {
+                    getWorld().addObject(new Bullet(1, -90), this.getX()-35, this.getY()-50);
+                    getWorld().addObject(new Bullet(1, -90), this.getX()+35, this.getY()-50);
+                    bullets -= 2;
+                } else {
+                    if (!reloading) {
+                        reloading = true;
+                        MyWorld.bullReload.trigger();
+                    }
+                }
         }
     }
     
     public void act() {
-
         controls();
+        if (reloading && !MyWorld.bullReload.coolingDown) {
+            bullets = MAX_BULLETS;
+            reloading = false;
+        }
     }
+    
+    
+    public void turretShoot() {
+        
+    }
+    
     
     private void controls() {
         
