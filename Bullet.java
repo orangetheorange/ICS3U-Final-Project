@@ -21,12 +21,22 @@ public class Bullet extends Actor
         damage = dmg;
         setRotation(angle);
     }
+    
     public void act()
     {
         move(speed);
         
+        EnemyFighter e = (EnemyFighter)getOneIntersectingObject(EnemyFighter.class);
+        if (e != null) {
+            e.damage(damage);
+            getWorld().removeObject(this);
+            GameWorld.addScore(10);
+            return;
+        }
+        
         if (isAtEdge()) {
             getWorld().removeObject(this);
+            GameWorld.addScore(-2);
         }
     }
 }
