@@ -12,7 +12,7 @@ public class EnemyFighter extends SuperSmoothMover
     private final int speed = 4;
     private int hp;
 
-    private boolean UI = GameWorld.UI;
+    private boolean UI = GameWorld.enableUI();
     SuperStatBar hpBar;
 
     private int bulletCD = 50;

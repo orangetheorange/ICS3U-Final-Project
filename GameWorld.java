@@ -14,15 +14,15 @@ public class GameWorld extends World
      * 
      */
     
-    public static boolean UI = true;
+    private static boolean UI = true;
     private static int kills;
-    private int timeBonus;
+    private static int timeBonus = 0;
     private int enemyCD = 5;
     private int currEnemyCD;
     private Player player = new Player();
     private SuperStatBar bulletBar = new SuperStatBar(player.getBullets(), player.getMaxBullets(), null, 200, 20, 0, Color.YELLOW, Color.GRAY);
     private SuperStatBar hpBar = new SuperStatBar(player.getHp(), player.getMaxHp(), null, 200, 20, 0, Color.RED, Color.GRAY);
-    public static CooldownBox bullReload = new CooldownBox(10, new GreenfootImage("reload.png"));
+    public static CooldownBox bullReload = new CooldownBox(4, new GreenfootImage("reload.png"));
     
     // Background image: https://www.wallpaperflare.com/search?wallpaper=star+citizen
     
@@ -56,6 +56,11 @@ public class GameWorld extends World
         
     }
     
+    
+    public static boolean enableUI() {
+        return UI;
+    }
+    
     public Player getPlayer() {
         return player;
     }
@@ -64,9 +69,19 @@ public class GameWorld extends World
         kills+=score;
     }
     
+    public static int getScore() {
+        return kills;
+    }
+    
+    public static int getTimeBonus() {
+        return timeBonus;
+    }
+    
     private void refresh() {
+        timeBonus++;
         if (UI) {
             showText("Score: " + kills, 900, 20);
+            showText("Time Bonus: " + timeBonus, 900, 50);
             bulletBar.update(player.getBullets());
             hpBar.update(player.getHp());
         }

@@ -13,7 +13,7 @@ public class Player extends SuperSmoothMover
      * the 'Act' or 'Run' button gets pressed in the environment.
      */
     
-    private static final int MAX_BULLETS = 500;
+    private static final int MAX_BULLETS = 200;
     private static final int BULLET_CD = 10;
     private static final int BOOST_BULLET_CD = 5;
     private static final int MAX_HP = 300;
@@ -24,7 +24,7 @@ public class Player extends SuperSmoothMover
     private int bullets;
     private double bulletCD = BULLET_CD;
     private double currentCD = 0;
-    public boolean boost = false;
+    private boolean boost = false;
     private boolean reloading = false;
     private boolean laserIsOn = false;
     
@@ -80,6 +80,7 @@ public class Player extends SuperSmoothMover
     }
     
     public void death() {
+        Greenfoot.setWorld(new GameOver(GameWorld.getScore(), GameWorld.getTimeBonus()));
     }
     
     public int getHp() {
