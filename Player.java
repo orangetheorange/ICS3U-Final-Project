@@ -1,4 +1,5 @@
 import greenfoot.*;  // (World, Actor, GreenfootImage, Greenfoot and MouseInfo)
+import java.util.List;
 
 /**
  * Write a description of class Player here.
@@ -13,13 +14,15 @@ public class Player extends SuperSmoothMover
      * the 'Act' or 'Run' button gets pressed in the environment.
      */
     
-    private static final int MAX_BULLETS = 200;
-    private static final int BULLET_CD = 10;
-    private static final int BOOST_BULLET_CD = 5;
-    private static final int MAX_HP = 300;
-    private static final int MAX_ENERGY = 2000;
+    private static final int MAX_BULLETS = 300;
+    private static final int BULLET_CD = 6;
+    private static final int BOOST_BULLET_CD = 3;
+    private static final int MAX_HP = 1000;
+    private static final int MAX_ENERGY = 3000;
 
     private Laser laser = new Laser(this);
+    private boolean inssht = false;
+    private int energy;
     private int hp;    
     private int bullets;
     private double bulletCD = BULLET_CD;
@@ -31,6 +34,26 @@ public class Player extends SuperSmoothMover
     public Player() {
         bullets = MAX_BULLETS;
         hp = MAX_HP;
+        energy = 0;
+    }
+    
+    public boolean isIns() {
+        return inssht;
+    }
+    
+    public void addEnergy(int en) {
+        energy += en;
+        if (energy > MAX_ENERGY) {
+        energy = MAX_ENERGY;
+        }    
+    }
+    
+    public int getEnergy() {
+        return energy;
+    }
+    
+    public int getMaxEnergy() {
+        return MAX_ENERGY;
     }
     
     
@@ -43,8 +66,11 @@ public class Player extends SuperSmoothMover
     }
     
     public void laserOn() {
-        getWorld().addObject(laser, getX(), getY()-520);
-        laserIsOn = true;
+        if (energy >= 300) {
+            Greenfoot.playSound("sounds/laser.wav");
+            getWorld().addObject(laser, getX(), getY()-520);
+            laserIsOn = true;
+        }
     }
     
     public void laserOff() {
@@ -54,7 +80,7 @@ public class Player extends SuperSmoothMover
     }
     
     
-    public void shoot() {
+    private void shoot() {
         if (bullets >= 2) {
             Greenfoot.playSound("sounds/playerGun.wav");
             getWorld().addObject(new Bullet(2, -90), this.getX()-35, this.getY()-50);
@@ -68,7 +94,74 @@ public class Player extends SuperSmoothMover
         }
     }
     
-    public void act() {
+    private void missile() {
+        getWorld().addObject(new Missile(), this.getX(), this.getY()-50);
+        Greenfoot.playSound("sounds/missile.wav");
+    }
+    
+    
+    // AUTOSHOOT ZONE
+
+        
+    private EnemyFighter getClosestEnemy()
+    {
+        List<EnemyFighter> enemies = getWorld().getObjects(EnemyFighter.class);
+    
+        EnemyFighter closest = null;
+        double closestDistance = Double.MAX_VALUE;
+    
+        for (EnemyFighter e : enemies)
+        {
+            double dx = e.getX() - getX();
+            double dy = e.getY() - getY();
+            double distance = Math.sqrt(dx * dx + dy * dy);
+    
+            if (distance < closestDistance)
+            {
+                closestDistance = distance;
+                closest = e;
+            }
+        }
+    
+        return closest;
+    }
+    
+    private void maintainHomingBullets()
+    {
+        List<EnemyFighter> enemies = getWorld().getObjects(EnemyFighter.class);
+        if (enemies.isEmpty()) return;
+        
+        List<Bullet> allBullets = getWorld().getObjects(Bullet.class);
+        
+        for (EnemyFighter enemy : enemies)
+        {
+            // Count how many homing bullets are already targeting this enemy
+            int count = 0;
+            for (Bullet b : allBullets)
+            {
+                if (b.isHoming() && b.getTarget() == enemy) count++;
+            }
+            
+            // Spawn one replacement bullet per act until back to 5
+            if (count < 5)
+            {
+                Greenfoot.playSound("sounds/playerGun.wav");
+                getWorld().addObject(
+                    new Bullet(5, -90, true, 40, enemy),
+                    getX() + (int)(Math.random() * 60 - 30), // slight random spread
+                    getY() - 50
+                );
+            }
+        }
+    }
+    
+    //AUTOSHOOT ZONE
+
+    
+    public void act() {    
+        
+        if (inssht) maintainHomingBullets();
+        
         controls();
         if (reloading && !GameWorld.bullReload.coolingDown) {
             bullets = MAX_BULLETS;
@@ -77,6 +170,14 @@ public class Player extends SuperSmoothMover
         if (hp <= 0) {
             death();
         }
+        
+        if (energy <= 0 && laserIsOn) {
+            laserOff();
+        }
+        if (laserIsOn) {
+            energy-=30;
+        }
+        
     }
     
     public void death() {
@@ -109,6 +210,9 @@ public class Player extends SuperSmoothMover
                 currentCD--;
             }
         }
+        
+        
+        
         String key = Greenfoot.getKey();
         if (key != null){
             if (key.equals("b")){
@@ -116,6 +220,13 @@ public class Player extends SuperSmoothMover
             }
             if (key.equals("n")) {
                 if (laserIsOn) {laserOff();} else {laserOn();}
+            }
+            if (key.equals("m")) {
+                missile();
+            }
+            // Easter Egg: Insane Gun
+            if (key.equals("e") && Greenfoot.isKeyDown("q") && Greenfoot.isKeyDown("w")) {
+                inssht = !inssht;
             }
         }
     }

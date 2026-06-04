@@ -11,22 +11,32 @@ public class EnemyFighter extends SuperSmoothMover
     private int MAX_HP = 10;
     private final int speed = 4;
     private int hp;
+    private int currMoveCD;
+    private int currPosTar;
+    private boolean ready = false;
 
     private boolean UI = GameWorld.enableUI();
     SuperStatBar hpBar;
 
-    private int bulletCD = 50;
+    private int bulletCD = 5;
     private int currBulletCD;
+    
+    private final int MOVE_CD = 200;
 
     GameWorld world;
     Player player;
+    private Turret tur;
 
     public EnemyFighter()
     {
         hp = MAX_HP;
+        currMoveCD = MOVE_CD;
+
         currBulletCD = 0;
 
         setRotation(90);
+        
+        currPosTar = (int) (Math.random() * 800) + 100;
 
         hpBar = new SuperStatBar(hp, MAX_HP, this, 50, 5, 10,
                 Color.GREEN, Color.GRAY);
@@ -41,6 +51,11 @@ public class EnemyFighter extends SuperSmoothMover
         {
             w.addObject(hpBar, getX(), getY());
         }
+        
+        tur = new Turret(this, player);
+        getWorld().addObject(tur, getX(), getY());
+        
+        
     }
 
     /**
@@ -49,14 +64,36 @@ public class EnemyFighter extends SuperSmoothMover
      */
     public void act()
     {
+        
+
+        
+        if (ready) {
+            if (currMoveCD == 0) {
+                currMoveCD = MOVE_CD;
+                currPosTar = (int) (Math.random() * 800) + 100;
+            } else {
+                currMoveCD--;
+                softMoveTo(currPosTar, speed);
+    
+            }
+        }
+            
+        
+        if (Math.random() > 0.8) {
+            bulletCD = 100;
+        } else {
+            bulletCD = 5;
+        }
+        
+        
         if (getY() < getWorld().getHeight() / 4)
         {
             move(speed);
         }
         else
         {
-            turnTowards(player.getX(), player.getY());
             shoot();
+            ready = true;
         }
 
         hpBar.update(hp);
@@ -64,6 +101,8 @@ public class EnemyFighter extends SuperSmoothMover
         if (hp <= 0)
         {
             GameWorld.addScore(200);
+            tur.death();
+            player.addEnergy(100);
             getWorld().removeObject(this);
         }
     }
@@ -72,7 +111,7 @@ public class EnemyFighter extends SuperSmoothMover
     {
         if (currBulletCD == 0)
         {
-            getWorld().addObject(new EnemyBullet(5, getRotation()), getX(), getY());
+            getWorld().addObject(new EnemyBullet(5, tur.getRotation()), getX(), getY());
             Greenfoot.playSound("sounds/enemyGun.wav");
             currBulletCD = bulletCD;
         }
@@ -86,4 +125,6 @@ public class EnemyFighter extends SuperSmoothMover
     {
         hp -= dmg;
     }
+    
+    
 }

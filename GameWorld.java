@@ -17,11 +17,14 @@ public class GameWorld extends World
     private static boolean UI = true;
     private static int kills;
     private static int timeBonus = 0;
-    private int enemyCD = 5;
-    private int currEnemyCD;
+    private double enemyCD = 5.0;
+    private double currEnemyCD;
     private Player player = new Player();
-    private SuperStatBar bulletBar = new SuperStatBar(player.getBullets(), player.getMaxBullets(), null, 200, 20, 0, Color.YELLOW, Color.GRAY);
-    private SuperStatBar hpBar = new SuperStatBar(player.getHp(), player.getMaxHp(), null, 200, 20, 0, Color.RED, Color.GRAY);
+    private SuperStatBar bulletBar;
+    private SuperStatBar hpBar;
+    private SuperStatBar energyBar;
+    private SuperTextBox scores, ctrls;
+
     public static CooldownBox bullReload = new CooldownBox(4, new GreenfootImage("reload.png"));
     
     // Background image: https://www.wallpaperflare.com/search?wallpaper=star+citizen
@@ -34,17 +37,32 @@ public class GameWorld extends World
         GreenfootImage bgi = new GreenfootImage("background.jpg");
         bgi.scale(getWidth(), getHeight());
         setBackground(bgi);
-        setPaintOrder(SuperStatBar.class, CooldownBox.class, EnemyFighter.class, Player.class, EnemyBullet.class, Bullet.class, Missile.class);            
+        setPaintOrder(SuperStatBar.class, SuperTextBox.class, CooldownBox.class, Turret.class, EnemyFighter.class, Player.class, EnemyBullet.class, Bullet.class, Missile.class);            
         currEnemyCD = 0;
         kills = 0;
         timeBonus = 0;
         
+        bulletBar = new SuperStatBar(player.getMaxBullets(), player.getBullets(), null, 200, 20, 0, Color.YELLOW, Color.GRAY);
+        hpBar = new SuperStatBar(player.getMaxHp(), player.getHp(), null, 200, 20, 0, Color.RED, Color.GRAY);
+        energyBar = new SuperStatBar(player.getMaxEnergy(), player.getEnergy(), null, 200, 20, 0, Color.GREEN, Color.GRAY);
+    
+        // Initialize UI
         if (UI) {
             addObject(bulletBar, 180, 50);
             addObject(hpBar, 180, 20);
+            addObject(energyBar, 180, 80);
             showText("Ammo: ", 40, 50);
             showText("HP: ", 40, 20);
+            showText("Energy: ", 40, 80);
             addObject(bullReload, 70, 650);
+            scores = new SuperTextBox("Score: " + kills, new Font("Arial", 20), 200);
+
+            ctrls = new SuperTextBox(new String [] {"Shoot: SPACE", "Boost Toggle: B", "Laser Toggle: N"}, new Font("Arial", 20), 200);
+            
+            addObject(scores, 850, 30);
+            addObject(ctrls, 850, 100);
+            
+            
         }
 
         addObject(player, getWidth()/2, 600);
@@ -80,19 +98,19 @@ public class GameWorld extends World
     private void refresh() {
         timeBonus++;
         if (UI) {
-            showText("Score: " + kills, 900, 20);
-            showText("Time Bonus: " + timeBonus, 900, 50);
+            scores.update("Score: " + kills);
             bulletBar.update(player.getBullets());
             hpBar.update(player.getHp());
+            energyBar.update(player.getEnergy());
         }
     }
     
     private void spawnEnemy() {
         if (currEnemyCD == 0) {
-            for (int i = 0; i < (int) (Math.random() * 3) + 1; i++) {
+            for (int i = 0; i < ((!player.isIns()) ? ((int) (Math.random() * 3) + 1) : 8); i++) {
                 addObject(new EnemyFighter(), 100 + (int) (800 * Math.random()), -50);
             }
-            enemyCD = ((int) (Math.random() * 3)) + 2;
+            enemyCD = (!player.isIns()) ? ((int) (Math.random() * 3)) + 2 - Math.min(timeBonus/10000, 2) : 0.05;
             currEnemyCD = enemyCD * 60;
         } else {
             currEnemyCD--;

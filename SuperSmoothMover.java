@@ -103,6 +103,21 @@ public abstract class SuperSmoothMover extends Actor
         if (!staticRotation){return;}
         turnImage(degrees);
     }
+    
+    public void softMoveTo(int targetX, int speed) {
+        
+        int dx = targetX - getX();
+
+        if (Math.abs(dx) <= speed)
+        {
+            setLocation(targetX, getY());
+            return;
+        }
+            if (dx > 0)
+            setLocation(getX() + speed, getY());
+        else
+            setLocation(getX() - speed, getY());
+    }
 
     /**
      * Set the internal rotation value to a new value.
