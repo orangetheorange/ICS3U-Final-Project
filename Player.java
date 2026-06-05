@@ -19,6 +19,7 @@ public class Player extends SuperSmoothMover
     private static final int BOOST_BULLET_CD = 3;
     private static final int MAX_HP = 1000;
     private static final int MAX_ENERGY = 3000;
+    private boolean dead = false;
 
     private Laser laser = new Laser(this);
     private boolean inssht = false;
@@ -181,7 +182,10 @@ public class Player extends SuperSmoothMover
     }
     
     public void death() {
-        Greenfoot.setWorld(new GameOver(GameWorld.getScore(), GameWorld.getTimeBonus()));
+        Explosion ex = new Explosion(this, true);
+        getWorld().addObject(ex, getX(), getY());
+        getWorld().removeObject(this);
+        
     }
     
     public int getHp() {

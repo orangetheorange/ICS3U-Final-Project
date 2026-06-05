@@ -29,11 +29,10 @@ public class Turret extends SuperSmoothMover
     public void act()
     {
         
-        if (player == null) {
-            getWorld().showText("Player missing", 700, 40);
+        if (player == null || player.getWorld() == null)
+        {
+            return;
         }
-        
-        
         setLocation(enemy.getX(), enemy.getY());
         
         if (player != null && enemy != null) {

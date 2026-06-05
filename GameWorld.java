@@ -24,6 +24,7 @@ public class GameWorld extends World
     private SuperStatBar hpBar;
     private SuperStatBar energyBar;
     private SuperTextBox scores, ctrls;
+    private static GreenfootSound bgm;
 
     public static CooldownBox bullReload = new CooldownBox(4, new GreenfootImage("reload.png"));
     
@@ -41,6 +42,9 @@ public class GameWorld extends World
         currEnemyCD = 0;
         kills = 0;
         timeBonus = 0;
+        
+        // BGM: Helldivers 2 Main Theme - "A Cup Of Liber-Tea"
+        bgm = new GreenfootSound ("gameworld.mp3");
         
         bulletBar = new SuperStatBar(player.getMaxBullets(), player.getBullets(), null, 200, 20, 0, Color.YELLOW, Color.GRAY);
         hpBar = new SuperStatBar(player.getMaxHp(), player.getHp(), null, 200, 20, 0, Color.RED, Color.GRAY);
@@ -66,6 +70,7 @@ public class GameWorld extends World
         }
 
         addObject(player, getWidth()/2, 600);
+        bgm.playLoop();
     }
     
     public void act() {
@@ -74,6 +79,21 @@ public class GameWorld extends World
         
     }
     
+    public void started () {
+        bgm.playLoop();
+    }
+    
+    public void stopped (){
+        bgm.pause();
+    }
+    
+    public static void stopBgm() {
+        bgm.pause();
+    }
+    
+    public static void playMusic() {
+        bgm.playLoop();
+    }
     
     public static boolean enableUI() {
         return UI;

@@ -100,6 +100,10 @@ public class EnemyFighter extends SuperSmoothMover
 
         if (hp <= 0)
         {
+            
+            Explosion ex = new Explosion(this, false);
+            getWorld().addObject(ex, getX(), getY());
+            
             GameWorld.addScore(200);
             tur.death();
             player.addEnergy(100);
