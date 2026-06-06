@@ -13,10 +13,10 @@ public class Turret extends SuperSmoothMover
      * the 'Act' or 'Run' button gets pressed in the environment.
      */
     
-    private EnemyFighter enemy;
+    private Enemy enemy;
     private Player player;
     
-    public Turret(EnemyFighter e, Player p) {
+    public Turret(Enemy e, Player p) {
         enemy = e;
         player = p;
     }

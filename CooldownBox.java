@@ -1,6 +1,6 @@
 import greenfoot.*;
 
-public class CooldownBox extends Actor
+public class CooldownBox extends utils
 {
     private int timer;
     private GreenfootImage img;

@@ -38,7 +38,7 @@ public class GameWorld extends World
         GreenfootImage bgi = new GreenfootImage("background.jpg");
         bgi.scale(getWidth(), getHeight());
         setBackground(bgi);
-        setPaintOrder(SuperStatBar.class, SuperTextBox.class, CooldownBox.class, Turret.class, EnemyFighter.class, Player.class, EnemyBullet.class, Bullet.class, Missile.class);            
+        setPaintOrder(SuperStatBar.class, SuperTextBox.class, CooldownBox.class, Turret.class, Enemy.class, Player.class, EnemyBullet.class, Bullet.class, Missile.class);            
         currEnemyCD = 0;
         kills = 0;
         timeBonus = 0;
@@ -128,7 +128,7 @@ public class GameWorld extends World
     private void spawnEnemy() {
         if (currEnemyCD == 0) {
             for (int i = 0; i < ((!player.isIns()) ? ((int) (Math.random() * 3) + 1) : 8); i++) {
-                addObject(new EnemyFighter(), 100 + (int) (800 * Math.random()), -50);
+                addObject(new Fighter(player), 100 + (int) (800 * Math.random()), -50);
             }
             enemyCD = (!player.isIns()) ? ((int) (Math.random() * 3)) + 2 - Math.min(timeBonus/10000, 2) : 0.05;
             currEnemyCD = enemyCD * 60;

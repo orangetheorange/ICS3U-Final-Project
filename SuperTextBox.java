@@ -31,7 +31,7 @@ import greenfoot.*;  // (World, Actor, GreenfootImage, Greenfoot and MouseInfo)
  * @since 1.0 (November 30, 2021)
  * @version 1.24 
  */
-public class SuperTextBox extends Actor
+public class SuperTextBox extends utils
 {
 
     // TODO --> Add Dialogue class to represent a pre-cached String or String[] with font and cached width and height and an optional

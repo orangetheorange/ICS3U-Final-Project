@@ -18,14 +18,14 @@ public class Missile extends SuperSmoothMover
     }
     
     // AI GENERATED - FIND CLOSEST ENEMY
-    private EnemyFighter getClosestEnemy()
+    private Enemy getClosestEnemy()
     {
-        List<EnemyFighter> enemies = getWorld().getObjects(EnemyFighter.class);
+        List<Enemy> enemies = getWorld().getObjects(Enemy.class);
     
-        EnemyFighter closest = null;
+        Enemy closest = null;
         double closestDistance = Double.MAX_VALUE;
     
-        for (EnemyFighter e : enemies)
+        for (Enemy e : enemies)
         {
             double dx = e.getX() - getX();
             double dy = e.getY() - getY();
@@ -51,7 +51,7 @@ public class Missile extends SuperSmoothMover
     {
         
         // AI GENERATED - LIMIT TURN SPEED TOWARDS
-        EnemyFighter target = getClosestEnemy();
+        Enemy target = getClosestEnemy();
 
         
         if (target != null)
@@ -87,7 +87,7 @@ public class Missile extends SuperSmoothMover
         
         // CREDITS: CHATGPT
         
-        EnemyFighter e = (EnemyFighter)getOneIntersectingObject(EnemyFighter.class);
+        Enemy e = (Enemy)getOneIntersectingObject(Enemy.class);
         if (e != null) {
             e.damage(damage);
             getWorld().removeObject(this);

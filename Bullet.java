@@ -4,8 +4,8 @@ import java.util.List;
 /**
  * Write a description of class Bullet here.
  * 
- * @author (your name) 
- * @version (a version number or a date)
+ * @Or4ngy (your name) 
+ * @0.9a (a version number or a date)
  */
 public class Bullet extends SuperSmoothMover
 {
@@ -13,33 +13,40 @@ public class Bullet extends SuperSmoothMover
      * Act - do whatever the Bullet wants to do. This method is called whenever
      * the 'Act' or 'Run' button gets pressed in the environment.
      */
+    
+    // instance vars
     private int speed;
     private int damage;
     private boolean ins;
-    private EnemyFighter enemy;
+    private Enemy enemy;
     
     // Constructor for bullet
     public Bullet(int dmg, int angle) {
         speed = 20;
         damage = dmg;
+        // Initialize rotation to face up
         setRotation(angle);
     }
     
-    public Bullet(int dmg, int angle, boolean insane, int spd, EnemyFighter e) {
+    // Constructor for insane shooting
+    public Bullet(int dmg, int angle, boolean insane, int spd, Enemy e) {
         speed = spd;
         damage = dmg;
         setRotation(angle);
         ins = insane;
+        // Setup for autotrack
         enemy = e;
     }
 
     
     public void act()
     {
+        
+        // Move to its rotation
         move(speed);
         
         // AUTOSHOOT ZONE
-        
+        // CREDIT: ChatGPT + Claude
         if (ins)
         {
             if (enemy != null)
@@ -72,21 +79,26 @@ public class Bullet extends SuperSmoothMover
                 }
             }
         }
+        // AUTOSHOOT ZONE    
+
         
-        EnemyFighter e = (EnemyFighter) getOneIntersectingObject(EnemyFighter.class);
+        // From 45 Minutes Shooter
+        // Check if an enemy is intersecting
+        Enemy e = (Enemy) getOneIntersectingObject(Enemy.class);
         if (e != null) {
+            // Cause damage, then remove self and gain score
             e.damage(damage);
             getWorld().removeObject(this);
             GameWorld.addScore(10);
             return;
         }
         
+        // Remove itself and gain penalty if at edge
         if (isAtEdge()) {
             getWorld().removeObject(this);
             GameWorld.addScore(-5);
         }
             
-        // AUTOSHOOT ZONE    
             
     }
     
@@ -95,7 +107,7 @@ public class Bullet extends SuperSmoothMover
     {
         return ins;
     }
-    public EnemyFighter getTarget()
+    public Enemy getTarget()
     {
         return enemy;
     }

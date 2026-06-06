@@ -4,8 +4,8 @@ import java.util.List;
 /**
  * Write a description of class Player here.
  * 
- * @author (your name) 
- * @version (a version number or a date)
+ * @Or4ngy (your name) 
+ * @0.9a (a version number or a date)
  */
 public class Player extends SuperSmoothMover
 {
@@ -14,34 +14,51 @@ public class Player extends SuperSmoothMover
      * the 'Act' or 'Run' button gets pressed in the environment.
      */
     
+    // Max values
     private static final int MAX_BULLETS = 300;
     private static final int BULLET_CD = 6;
     private static final int BOOST_BULLET_CD = 3;
     private static final int MAX_HP = 1000;
     private static final int MAX_ENERGY = 3000;
-    private boolean dead = false;
-
+    private static final int MAX_MISSILES = 24;
+    
+    // Initialize laser
     private Laser laser = new Laser(this);
-    private boolean inssht = false;
+    
+    // Player vars
     private int energy;
     private int hp;    
+    
+    // Bullet system  
     private int bullets;
     private double bulletCD = BULLET_CD;
     private double currentCD = 0;
+    
+    // Boolean toggles
     private boolean boost = false;
     private boolean reloading = false;
     private boolean laserIsOn = false;
+    private boolean dead = false;
+    private boolean inssht = false;
+
+    // Missiles
+    private int curmis;
     
+    // Constructor
     public Player() {
+        // Initialize values
         bullets = MAX_BULLETS;
+        curmis = MAX_MISSILES;
         hp = MAX_HP;
         energy = 0;
     }
     
+    // Getter for easter egg
     public boolean isIns() {
         return inssht;
     }
     
+    // Add energy based on the parameter
     public void addEnergy(int en) {
         energy += en;
         if (energy > MAX_ENERGY) {
@@ -49,6 +66,7 @@ public class Player extends SuperSmoothMover
         }    
     }
     
+    // Getter for enegy and bullets
     public int getEnergy() {
         return energy;
     }
@@ -57,7 +75,16 @@ public class Player extends SuperSmoothMover
         return MAX_ENERGY;
     }
     
+    // Getter for HP
+    public int getHp() {
+        return hp;
+    }
     
+    public int getMaxHp() {
+        return MAX_HP;
+    }
+    
+    // Getter for bullets
     public int getBullets() {
         return bullets;
     }
@@ -66,14 +93,17 @@ public class Player extends SuperSmoothMover
         return MAX_BULLETS;
     }
     
+    // Trigger laser on
     public void laserOn() {
         if (energy >= 300) {
+            // Credit: Pixabay
             Greenfoot.playSound("sounds/laser.wav");
             getWorld().addObject(laser, getX(), getY()-520);
             laserIsOn = true;
         }
     }
     
+    // Trigger laser off
     public void laserOff() {
         getWorld().removeObject(laser);
         laserIsOn = false;
@@ -81,37 +111,47 @@ public class Player extends SuperSmoothMover
     }
     
     
+    // Shoot method
     private void shoot() {
         if (bullets >= 2) {
+            // Credit: Pixabay
             Greenfoot.playSound("sounds/playerGun.wav");
+            
+            // Shoot in 2 lanes left and right
             getWorld().addObject(new Bullet(2, -90), this.getX()-35, this.getY()-50);
             getWorld().addObject(new Bullet(2, -90), this.getX()+35, this.getY()-50);
             bullets -= 2;
         } else {
+            // Reload if bullet is out
             if (!reloading) {
                 reloading = true;
+                // Trigger reload
                 GameWorld.bullReload.trigger();
             }
         }
     }
     
+    // Missile launch
     private void missile() {
-        getWorld().addObject(new Missile(), this.getX(), this.getY()-50);
-        Greenfoot.playSound("sounds/missile.wav");
+        if (curmis > 0) {
+            getWorld().addObject(new Missile(), this.getX(), this.getY()-50);
+            // Credit: Pixabay
+            Greenfoot.playSound("sounds/missile.wav");
+            curmis--;
+        }
     }
     
     
     // AUTOSHOOT ZONE
-
-        
-    private EnemyFighter getClosestEnemy()
+    // Credit: ChatGPT + Claude
+    private Enemy getClosestEnemy()
     {
-        List<EnemyFighter> enemies = getWorld().getObjects(EnemyFighter.class);
+        List<Enemy> enemies = getWorld().getObjects(Enemy.class);
     
-        EnemyFighter closest = null;
+        Enemy closest = null;
         double closestDistance = Double.MAX_VALUE;
     
-        for (EnemyFighter e : enemies)
+        for (Enemy e : enemies)
         {
             double dx = e.getX() - getX();
             double dy = e.getY() - getY();
@@ -129,12 +169,12 @@ public class Player extends SuperSmoothMover
     
     private void maintainHomingBullets()
     {
-        List<EnemyFighter> enemies = getWorld().getObjects(EnemyFighter.class);
+        List<Enemy> enemies = getWorld().getObjects(Enemy.class);
         if (enemies.isEmpty()) return;
         
         List<Bullet> allBullets = getWorld().getObjects(Bullet.class);
         
-        for (EnemyFighter enemy : enemies)
+        for (Enemy enemy : enemies)
         {
             // Count how many homing bullets are already targeting this enemy
             int count = 0;
@@ -161,43 +201,44 @@ public class Player extends SuperSmoothMover
     
     public void act() {    
         
+        // Autoshoot check
         if (inssht) maintainHomingBullets();
         
+        // Check for inputs
         controls();
+        
+        // Reload handling
         if (reloading && !GameWorld.bullReload.coolingDown) {
             bullets = MAX_BULLETS;
             reloading = false;
         }
-        if (hp <= 0) {
-            death();
-        }
         
+        // Laser off if energy if out
         if (energy <= 0 && laserIsOn) {
             laserOff();
         }
+        
+        // Decrease energy when laser on
         if (laserIsOn) {
             energy-=30;
         }
         
     }
     
+    // Death handler
     public void death() {
+        // Create explosion and then remove object to avoid is null errors
         Explosion ex = new Explosion(this, true);
         getWorld().addObject(ex, getX(), getY());
         getWorld().removeObject(this);
         
     }
     
-    public int getHp() {
-        return hp;
-    }
     
-    public int getMaxHp() {
-        return MAX_HP;
-    }
-    
+    // Input handling
     private void controls() {
         
+        // Switch bullet CD based on boost on/off
         bulletCD = (boost) ? BOOST_BULLET_CD : BULLET_CD;
         
         // Basic movements
@@ -206,6 +247,7 @@ public class Player extends SuperSmoothMover
         } else if (Greenfoot.isKeyDown("d")) {
             this.setLocation(this.getX()+10, this.getY());
         }
+        // Shoot
         if (Greenfoot.isKeyDown("space")) {
             if (currentCD == 0) {
                 shoot();
@@ -219,13 +261,16 @@ public class Player extends SuperSmoothMover
         
         String key = Greenfoot.getKey();
         if (key != null){
+            // Toggle boost (two times faster bullets)
             if (key.equals("b")){
                 boost = !boost;
             }
             if (key.equals("n")) {
+                // Toggle laser
                 if (laserIsOn) {laserOff();} else {laserOn();}
             }
             if (key.equals("m")) {
+                // Launch missile
                 missile();
             }
             // Easter Egg: Insane Gun
@@ -235,6 +280,7 @@ public class Player extends SuperSmoothMover
         }
     }
     
+    // Damage handling
     public void damage(int dmg) {
         hp-=dmg;
     }
