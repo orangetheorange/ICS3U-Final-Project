@@ -58,7 +58,7 @@ public class GameWorld extends World
             showText("Energy: ", 40, 80);
             addObject(bullReload, 70, 650);
             scores = new SuperTextBox("Score: " + kills, new Font("Arial", 20), 200);
-            misUI = new SuperTextBox("Missiles left: " + player.getCurMis(), new Font("Arial", 20), 200);
+            misUI = new SuperTextBox("Missiles left: " + player.getCurMis() + "/24", new Font("Arial", 20), 200);
             
             ctrls = new SuperTextBox(new String [] {"Shoot: SPACE", "Boost Toggle: B", "Laser Toggle: N"}, new Font("Arial", 20), 200);
             
@@ -118,7 +118,7 @@ public class GameWorld extends World
         timeBonus++;
         if (UI) {
             scores.update("Score: " + kills);
-            misUI.update("Missiles left: " + player.getCurMis());
+            misUI.update("Missiles left: " + player.getCurMis() + "/24");
             bulletBar.update(player.getBullets());
             hpBar.update(player.getHp());
             energyBar.update(player.getEnergy());

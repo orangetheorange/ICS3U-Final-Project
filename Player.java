@@ -208,6 +208,7 @@ public class Player extends SuperSmoothMover
         
         if (hp <= 0) {
             death();
+            return;
         }
         
         // Autoshoot check
@@ -240,7 +241,6 @@ public class Player extends SuperSmoothMover
         Explosion ex = new Explosion(this, true);
         getWorld().addObject(ex, getX(), getY());
         getWorld().removeObject(this);
-        
     }
     
     
