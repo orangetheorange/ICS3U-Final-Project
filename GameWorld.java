@@ -20,10 +20,8 @@ public class GameWorld extends World
     private double enemyCD = 5.0;
     private double currEnemyCD;
     private Player player = new Player();
-    private SuperStatBar bulletBar;
-    private SuperStatBar hpBar;
-    private SuperStatBar energyBar;
-    private SuperTextBox scores, ctrls;
+    private SuperStatBar bulletBar, hpBar, energyBar;
+    private SuperTextBox scores, ctrls, misUI;
     private static GreenfootSound bgm;
 
     public static CooldownBox bullReload = new CooldownBox(4, new GreenfootImage("reload.png"));
@@ -38,7 +36,7 @@ public class GameWorld extends World
         GreenfootImage bgi = new GreenfootImage("background.jpg");
         bgi.scale(getWidth(), getHeight());
         setBackground(bgi);
-        setPaintOrder(SuperStatBar.class, SuperTextBox.class, CooldownBox.class, Turret.class, Enemy.class, Player.class, EnemyBullet.class, Bullet.class, Missile.class);            
+        setPaintOrder(SuperTextBox.class, SuperStatBar.class, CooldownBox.class, Turret.class, Enemy.class, Player.class, EnemyBullet.class, Bullet.class, Missile.class);            
         currEnemyCD = 0;
         kills = 0;
         timeBonus = 0;
@@ -60,12 +58,13 @@ public class GameWorld extends World
             showText("Energy: ", 40, 80);
             addObject(bullReload, 70, 650);
             scores = new SuperTextBox("Score: " + kills, new Font("Arial", 20), 200);
-
+            misUI = new SuperTextBox("Missiles left: " + player.getCurMis(), new Font("Arial", 20), 200);
+            
             ctrls = new SuperTextBox(new String [] {"Shoot: SPACE", "Boost Toggle: B", "Laser Toggle: N"}, new Font("Arial", 20), 200);
             
             addObject(scores, 850, 30);
             addObject(ctrls, 850, 100);
-            
+            addObject(misUI, 850, 170);
             
         }
 
@@ -119,6 +118,7 @@ public class GameWorld extends World
         timeBonus++;
         if (UI) {
             scores.update("Score: " + kills);
+            misUI.update("Missiles left: " + player.getCurMis());
             bulletBar.update(player.getBullets());
             hpBar.update(player.getHp());
             energyBar.update(player.getEnergy());

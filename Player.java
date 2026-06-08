@@ -93,6 +93,10 @@ public class Player extends SuperSmoothMover
         return MAX_BULLETS;
     }
     
+    public int getCurMis() {
+        return curmis;
+    }
+    
     // Trigger laser on
     public void laserOn() {
         if (energy >= 300) {
@@ -200,6 +204,11 @@ public class Player extends SuperSmoothMover
 
     
     public void act() {    
+        
+        
+        if (hp <= 0) {
+            death();
+        }
         
         // Autoshoot check
         if (inssht) maintainHomingBullets();

@@ -26,7 +26,7 @@ public class GameOver extends World
         setBackground(bgi);
         
         // CREDIT: Keiichi Okabe - Weight of the World/English Version from NieR Automata 
-        bgm = new GreenfootSound ("gameworld.mp3");
+        bgm = new GreenfootSound ("gameover.mp3");
         
         backToMenu = new SuperTextBox("Go Back To Main Menu",
                                        new Font ("Comic Sans MS", false, true, 20),
